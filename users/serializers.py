@@ -1,12 +1,11 @@
 from rest_framework import serializers
-from .models import User
-from .models import Payment
+from .models import User, Payment
 from lms.serializers import CourseSerializer, LessonSerializer
 
-class UserSerializer(serializers.ModelSerializer):
+class PaymentSerializer(serializers.ModelSerializer):
     class Meta:
-        model = User
-        fields = ['id', 'email', 'phone', 'city', 'avatar']
+        model = Payment
+        fields = '__all__'
 
 class PaymentDetailSerializer(serializers.ModelSerializer):
     paid_course = CourseSerializer(read_only=True)
@@ -22,4 +21,3 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ('id', 'email', 'phone', 'city', 'avatar', 'payments')
-
