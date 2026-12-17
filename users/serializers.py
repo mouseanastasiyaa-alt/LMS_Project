@@ -7,6 +7,20 @@ class PaymentSerializer(serializers.ModelSerializer):
         model = Payment
         fields = '__all__'
 
+
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True)
+
+    class Meta:
+        model = User
+        fields = ('email', 'password')
+
+    def create(self, validated_data):
+        # Используем метод create_user, чтобы пароль автоматически захешировался
+        return User.objects.create_user(
+            email=validated_data['email'],
+            password=validated_data['password']
+        )
 class PaymentDetailSerializer(serializers.ModelSerializer):
     paid_course = CourseSerializer(read_only=True)
     paid_lesson = LessonSerializer(read_only=True)
@@ -21,3 +35,5 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ('id', 'email', 'phone', 'city', 'avatar', 'payments')
+
+
