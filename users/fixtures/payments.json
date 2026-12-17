@@ -1,0 +1,80 @@
+[
+{
+  "model": "users.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$EWwPIZ12gjpBOD1eb0Ncqc$XdphGjFfA9H7rvokyv8Bwg0lDhRK/y9xCsQzi3b+3Qs=",
+    "last_login": "2026-12-17T19:27:46.204Z",
+    "is_superuser": true,
+    "email": "admin@test.com",
+    "phone": null,
+    "city": null,
+    "avatar": "",
+    "is_active": true,
+    "is_staff": true,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.user",
+  "pk": 2,
+  "fields": {
+    "password": "student",
+    "last_login": "2026-12-17T19:33:47Z",
+    "is_superuser": false,
+    "email": "student@test.ru",
+    "phone": "+79991234567",
+    "city": "������",
+    "avatar": "",
+    "is_active": true,
+    "is_staff": false,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.payment",
+  "pk": 1,
+  "fields": {
+    "user": 2,
+    "payment_date": "2026-12-17T19:37:02.618Z",
+    "paid_course": 1,
+    "paid_lesson": null,
+    "amount": "5000.00",
+    "payment_method": "transfer"
+  }
+},
+{
+  "model": "users.payment",
+  "pk": 2,
+  "fields": {
+    "user": 2,
+    "payment_date": "2026-12-17T19:37:51.403Z",
+    "paid_course": null,
+    "paid_lesson": 1,
+    "amount": "1500.00",
+    "payment_method": "cash"
+  }
+},
+{
+  "model": "lms.course",
+  "pk": 1,
+  "fields": {
+    "title": "Python ��� ����������",
+    "preview": "",
+    "description": "������� ���� �� ����� ���������������� Python"
+  }
+},
+{
+  "model": "lms.lesson",
+  "pk": 1,
+  "fields": {
+    "course": 1,
+    "title": "�������� � Python",
+    "description": "",
+    "preview": "",
+    "video_link": null
+  }
+}
+]
