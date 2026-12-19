@@ -5,7 +5,10 @@ from rest_framework.filters import OrderingFilter
 
 from .models import Course, Lesson
 from .serializers import CourseSerializer, LessonSerializer
-from users.permissions import IsModerator, IsOwner, IsOwnerOrModerator
+from users.permissions import IsModerator, IsNotModerator, IsOwner, IsOwnerOrModerator
+
+
+# ---------- УРОКИ (Generic) ----------
 
 class LessonListCreateAPIView(generics.ListCreateAPIView):
     """
@@ -25,7 +28,7 @@ class LessonListCreateAPIView(generics.ListCreateAPIView):
     def get_permissions(self):
         if self.request.method == 'POST':
             # Создавать могут только авторизованные НЕ-модераторы
-            return [IsAuthenticated(), ~IsModerator()]
+            return [IsAuthenticated(), IsNotModerator()]
         # Просмотр — любой авторизованный (queryset ограничит своими)
         return [IsAuthenticated()]
 
@@ -46,10 +49,12 @@ class LessonRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
     def get_permissions(self):
         if self.request.method == 'DELETE':
             # Удалять может только владелец-не-модератор
-            return [IsAuthenticated(), ~IsModerator(), IsOwner()]
+            return [IsAuthenticated(), IsNotModerator(), IsOwner()]
         # Чтение/редактирование — владелец или модератор
         return [IsAuthenticated(), IsOwnerOrModerator()]
 
+
+# ---------- КУРСЫ (ViewSet) ----------
 
 class CourseViewSet(viewsets.ModelViewSet):
     queryset = Course.objects.all()
@@ -70,19 +75,22 @@ class CourseViewSet(viewsets.ModelViewSet):
             permission_classes = [IsAuthenticated]
         elif self.action == 'create':
             # Создавать могут только НЕ-модераторы
-            permission_classes = [IsAuthenticated, ~IsModerator]
+            permission_classes = [IsAuthenticated, IsNotModerator]
         elif self.action in ['update', 'partial_update']:
             # Редактировать — владелец или модератор
             permission_classes = [IsAuthenticated, IsOwnerOrModerator]
         elif self.action == 'destroy':
             # Удалять — только владелец-не-модератор
-            permission_classes = [IsAuthenticated, ~IsModerator, IsOwner]
+            permission_classes = [IsAuthenticated, IsNotModerator, IsOwner]
         else:
             permission_classes = [IsAuthenticated]
         return [permission() for permission in permission_classes]
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+
+# ---------- УРОКИ (ViewSet, если используется) ----------
 
 class LessonViewSet(viewsets.ModelViewSet):
     queryset = Lesson.objects.all()
@@ -98,11 +106,11 @@ class LessonViewSet(viewsets.ModelViewSet):
         if self.action in ['list', 'retrieve']:
             permission_classes = [IsAuthenticated]
         elif self.action == 'create':
-            permission_classes = [IsAuthenticated, ~IsModerator]
+            permission_classes = [IsAuthenticated, IsNotModerator]
         elif self.action in ['update', 'partial_update']:
             permission_classes = [IsAuthenticated, IsOwnerOrModerator]
         elif self.action == 'destroy':
-            permission_classes = [IsAuthenticated, ~IsModerator, IsOwner]
+            permission_classes = [IsAuthenticated, IsNotModerator, IsOwner]
         else:
             permission_classes = [IsAuthenticated]
         return [permission() for permission in permission_classes]

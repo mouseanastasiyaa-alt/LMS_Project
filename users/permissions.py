@@ -39,3 +39,10 @@ class IsSelfOrReadOnly(permissions.BasePermission):
         if request.method in permissions.SAFE_METHODS:
             return True
         return obj == request.user
+
+class IsNotModerator(permissions.BasePermission):
+    """
+    Разрешает доступ только пользователям, НЕ входящим в группу 'Moderators'.
+    """
+    def has_permission(self, request, view):
+        return not request.user.groups.filter(name='Moderators').exists()
