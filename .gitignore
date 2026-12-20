@@ -1,7 +1,18 @@
-__pycache__/
-*.pyc
-.env
-.venv/
-media/
-db.sqlite3
+# IDE
 .idea/
+.vscode/
+*.iml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Django
+db.sqlite3
+*.log
+
+# Env
+.env
+.env.*
