@@ -1,15 +1,18 @@
 from rest_framework import viewsets, generics
 from rest_framework.permissions import IsAuthenticated
-from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.filters import OrderingFilter
-
-from .serializers import CourseSerializer, LessonSerializer
-from users.permissions import IsModerator, IsOwner
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework import serializers
 from django.shortcuts import get_object_or_404
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import OrderingFilter
+from drf_spectacular.utils import extend_schema, inline_serializer, OpenApiResponse
+
 from .models import Course, Lesson, Subscription
+from .serializers import CourseSerializer, LessonSerializer
 from .paginators import CoursePagination, LessonPagination
+from users.permissions import IsModerator, IsOwner
+
 
 class LessonListCreateAPIView(generics.ListCreateAPIView):
     serializer_class = LessonSerializer
@@ -17,6 +20,8 @@ class LessonListCreateAPIView(generics.ListCreateAPIView):
     pagination_class = LessonPagination
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Lesson.objects.none()
         user = self.request.user
         if user.groups.filter(name='Moderators').exists():
             return Lesson.objects.all()
@@ -55,6 +60,8 @@ class CourseViewSet(viewsets.ModelViewSet):
     ordering_fields = ['title']
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Course.objects.none()
         user = self.request.user
         if user.groups.filter(name='Moderators').exists():
             return Course.objects.all()
@@ -76,22 +83,35 @@ class CourseViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
 
+
 class SubscriptionAPIView(APIView):
-    """
-    POST /api/subscribe/
-    Body: {"course_id": <id>}
-    Если подписка есть — удаляет, если нет — создаёт.
-    """
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        summary='Подписка/отписка на курс',
+        description=(
+            'Если пользователь ещё не подписан на курс — создаёт подписку. '
+            'Если уже подписан — удаляет её.'
+        ),
+        request=inline_serializer(
+            name='SubscriptionRequest',
+            fields={'course_id': serializers.IntegerField()},
+        ),
+        responses={
+            200: inline_serializer(
+                name='SubscriptionResponse',
+                fields={'message': serializers.CharField()},
+            ),
+            400: OpenApiResponse(description='Не указан course_id'),
+            404: OpenApiResponse(description='Курс не найден'),
+        },
+        tags=['subscriptions'],
+    )
     def post(self, request, *args, **kwargs):
         user = request.user
         course_id = request.data.get('course_id')
         if not course_id:
-            return Response(
-                {'error': 'Необходимо указать course_id'},
-                status=400,
-            )
+            return Response({'error': 'Необходимо указать course_id'}, status=400)
         course_item = get_object_or_404(Course, id=course_id)
 
         subs_item = Subscription.objects.filter(user=user, course=course_item)

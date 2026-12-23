@@ -90,3 +90,26 @@ class CustomTokenObtainPairSerializer(serializers.Serializer):
             'email': user.email,
             'groups': groups_list
         }
+
+class PaymentCreateSerializer(serializers.Serializer):
+    course_id = serializers.IntegerField(required=False)
+    lesson_id = serializers.IntegerField(required=False)
+    amount = serializers.DecimalField(max_digits=10, decimal_places=2, required=False)
+    payment_method = serializers.ChoiceField(
+        choices=Payment.PAYMENT_METHOD_CHOICES,
+        required=False,
+        default=Payment.TRANSFER,
+    )
+
+    def validate(self, attrs):
+        if not attrs.get('course_id') and not attrs.get('lesson_id'):
+            raise serializers.ValidationError(
+                'Необходимо указать course_id или lesson_id'
+            )
+        if attrs.get('course_id') and attrs.get('lesson_id'):
+            raise serializers.ValidationError(
+                'Укажите что-то одно: course_id или lesson_id'
+            )
+        if not attrs.get('amount'):
+            raise serializers.ValidationError('Необходимо указать amount')
+        return attrs

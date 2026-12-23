@@ -2,8 +2,8 @@ Name                                                                         Stm
 ------------------------------------------------------------------------------------------------
 LMS_Project\__init__.py                                                          0      0   100%
 LMS_Project\asgi.py                                                              4      4     0%
-LMS_Project\settings.py                                                         25      0   100%
-LMS_Project\urls.py                                                              4      0   100%
+LMS_Project\settings.py                                                         28      0   100%
+LMS_Project\urls.py                                                              5      0   100%
 LMS_Project\wsgi.py                                                              4      4     0%
 lms\__init__.py                                                                  0      0   100%
 lms\admin.py                                                                    11      0   100%
@@ -19,7 +19,7 @@ lms\serializers.py                                                              
 lms\tests.py                                                                   118      0   100%
 lms\urls.py                                                                      6      0   100%
 lms\validators.py                                                               11      1    91%
-lms\views.py                                                                    76     15    80%
+lms\views.py                                                                    83     18    78%
 manage.py                                                                       11      2    82%
 users\__init__.py                                                                0      0   100%
 users\admin.py                                                                  13      0   100%
@@ -27,12 +27,15 @@ users\apps.py                                                                   
 users\migrations\0001_initial.py                                                 5      0   100%
 users\migrations\0002_payment.py                                                 6      0   100%
 users\migrations\0003_alter_payment_options_alter_user_options_and_more.py       6      0   100%
+users\migrations\0004_payment_payment_url_payment_status_and_more.py             4      0   100%
+users\migrations\0005_alter_payment_payment_url.py                               4      0   100%
 users\migrations\__init__.py                                                     0      0   100%
-users\models.py                                                                 46      6    87%
+users\models.py                                                                 51      6    88%
 users\permissions.py                                                            12      3    75%
-users\serializers.py                                                            51     17    67%
-users\tests.py                                                                   1      1     0%
+users\serializers.py                                                            64     20    69%
+users\services.py                                                               19     12    37%
+users\tests.py                                                                  56      0   100%
 users\urls.py                                                                    7      0   100%
-users\views.py                                                                  41     12    71%
+users\views.py                                                                  98     21    79%
 ------------------------------------------------------------------------------------------------
-TOTAL                                                                          550     69    87%
+TOTAL                                                                          718     95    87%
