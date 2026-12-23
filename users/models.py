@@ -80,6 +80,29 @@ class Payment(models.Model):
         verbose_name="Способ оплаты",
     )
 
+    # --- Stripe поля ---
+    stripe_product_id = models.CharField(
+        max_length=255, blank=True, null=True, verbose_name='ID продукта Stripe'
+    )
+    stripe_price_id = models.CharField(
+        max_length=255, blank=True, null=True, verbose_name='ID цены Stripe'
+    )
+    stripe_session_id = models.CharField(
+        max_length=255, blank=True, null=True, verbose_name='ID сессии Stripe'
+    )
+    payment_url = models.URLField(
+        max_length=1000,
+        blank=True,
+        null=True,
+        verbose_name='Ссылка на оплату',
+    )
+
+    status = models.CharField(
+        max_length=50,
+        default='pending',
+        verbose_name='Статус платежа',
+    )
+
     class Meta:
         ordering = ["-payment_date"]
         verbose_name = "Платеж"
